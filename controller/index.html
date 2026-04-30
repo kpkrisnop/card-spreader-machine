@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Card Machine</title>
+    <link rel="icon" href="favicon.svg" />
+    <link rel="stylesheet" href="styles/main.css" />
+  </head>
+  <body>
+    <main class="cm-card" id="app">
+      <header class="cm-hdr">
+        <div class="cm-brand">Card Machine</div>
+        <button id="connect-btn" class="cm-fw-btn">Connect</button>
+      </header>
+
+      <div class="cn-status">
+        <span
+          id="status-dot"
+          class="cm-dot cm-dot-err"
+          data-state="disconnected"
+        ></span>
+        <span id="status-text" class="cn-status-label">Disconnected</span>
+        <span id="status-meta" class="cn-status-meta">— · — %</span>
+      </div>
+
+      <section class="cn-readout" aria-live="polite">
+        <div class="cn-readout-label" id="readout-label">Cards</div>
+        <div class="cn-readout-num" id="readout-num">13</div>
+        <div class="cn-readout-sub" id="readout-sub">CLOCKWISE</div>
+      </section>
+
+      <div class="cn-row">
+        <div>
+          <div class="cn-row-name">Direction</div>
+          <div class="cn-row-sub">Rotation of the dealing arm</div>
+        </div>
+        <div class="seg" role="group" aria-label="Direction">
+          <button class="on" id="dir-cw" type="button">CW</button>
+          <button id="dir-ccw" type="button">CCW</button>
+        </div>
+      </div>
+
+      <div class="cn-row">
+        <div>
+          <div class="cn-row-name">Cards per deal</div>
+          <div class="cn-row-sub">Between 1 and 13</div>
+        </div>
+        <div class="stepper">
+          <button id="count-down" type="button" aria-label="Decrease">−</button>
+          <input
+            id="card-count"
+            type="number"
+            min="1"
+            max="13"
+            value="13"
+            inputmode="numeric"
+          />
+          <button id="count-up" type="button" aria-label="Increase">+</button>
+        </div>
+      </div>
+
+      <button id="deal-btn" class="cn-deal" disabled>Deal</button>
+
+      <details class="cn-disclosure" id="settings-disclosure">
+        <summary>
+          <span>Tuning</span>
+          <span class="cn-chev">›</span>
+        </summary>
+
+        <div class="cn-pid">
+          <label class="cn-field">
+            <span>Kp</span>
+            <input
+              type="number"
+              id="setting-kp"
+              step="0.01"
+              min="0"
+              inputmode="decimal"
+            />
+          </label>
+          <label class="cn-field">
+            <span>Ki</span>
+            <input
+              type="number"
+              id="setting-ki"
+              step="0.001"
+              min="0"
+              inputmode="decimal"
+            />
+          </label>
+          <label class="cn-field">
+            <span>Kd</span>
+            <input
+              type="number"
+              id="setting-kd"
+              step="0.01"
+              min="0"
+              inputmode="decimal"
+            />
+          </label>
+        </div>
+
+        <div class="cn-pid-2">
+          <label class="cn-field">
+            <span>Offset · ticks</span>
+            <input
+              type="number"
+              id="setting-startOffset"
+              step="10"
+              min="0"
+              inputmode="numeric"
+            />
+          </label>
+          <label class="cn-field">
+            <span>Speed · 0–255</span>
+            <input
+              type="number"
+              id="setting-startSpeed"
+              step="5"
+              min="0"
+              max="255"
+              inputmode="numeric"
+            />
+          </label>
+        </div>
+
+        <div class="cn-pid-actions">
+          <button
+            id="save-settings"
+            class="cm-btn cm-btn-sm"
+            type="button"
+            disabled
+          >
+            Save tuning
+          </button>
+        </div>
+      </details>
+
+      <details class="cn-disclosure" id="logging-disclosure">
+        <summary>
+          <span>Logging</span>
+          <span class="cn-chev">›</span>
+        </summary>
+
+        <div class="cn-log-header">
+          <span class="cn-log-caption" id="log-caption"></span>
+          <button id="copy-log-btn" class="cm-btn cm-btn-sm" type="button" disabled>
+            Copy CSV
+          </button>
+        </div>
+
+        <div class="cn-log-body">
+          <p class="cn-log-empty" id="log-empty">Deal a hand to see the PID log.</p>
+          <canvas id="log-chart" style="display:none"></canvas>
+        </div>
+      </details>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+    <script src="scripts/ble.js"></script>
+    <script src="scripts/ui.js"></script>
+  </body>
+</html>
