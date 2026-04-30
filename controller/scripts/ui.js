@@ -208,6 +208,12 @@ cardCountInput.addEventListener("blur", () =>
   setCount(parseInt(cardCountInput.value, 10)),
 );
 
+document.querySelectorAll("#settings-disclosure input").forEach((el) => {
+  el.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") saveSettingsBtn.click();
+  });
+});
+
 saveSettingsBtn.addEventListener("click", async () => {
   const s = getSettingsValues();
   if (Object.values(s).some(isNaN)) {
@@ -367,6 +373,26 @@ document.getElementById("copy-log-btn").addEventListener("click", () => {
     btn.textContent = "Copied!";
     setTimeout(() => { btn.textContent = "Copy CSV"; }, 1500);
   });
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  switch (e.key) {
+    case "d":
+      if (uiState === "connected") dealBtn.click();
+      break;
+    case "c":
+      if (uiState !== "dealing") setDirection(direction === 1 ? -1 : 1);
+      break;
+    case "+":
+    case "=":
+      if (uiState !== "dealing") setCount(parseInt(cardCountInput.value, 10) + 1);
+      break;
+    case "-":
+      if (uiState !== "dealing") setCount(parseInt(cardCountInput.value, 10) - 1);
+      break;
+  }
 });
 
 // Init
