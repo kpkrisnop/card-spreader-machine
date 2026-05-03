@@ -2,13 +2,14 @@
 let uiState = "disconnected";
 
 // Persisted settings keys
-const STORAGE_KEYS = ["kp", "ki", "kd", "startOffset", "startSpeed"];
+const STORAGE_KEYS = ["kp", "ki", "kd", "startOffset", "startSpeed", "feederSpeed"];
 const SETTINGS_DEFAULTS = {
   kp: 0.2,
   ki: 0.02,
   kd: 0.5,
   startOffset: 250,
   startSpeed: 180,
+  feederSpeed: 255,
 };
 
 const connectBtn = document.getElementById("connect-btn");
@@ -129,6 +130,10 @@ function getSettingsValues() {
       document.getElementById("setting-startSpeed").value,
       10,
     ),
+    feederSpeed: parseInt(
+      document.getElementById("setting-feederSpeed").value,
+      10,
+    ),
   };
 }
 
@@ -222,7 +227,7 @@ saveSettingsBtn.addEventListener("click", async () => {
   }
   saveSettingsToStorage();
   try {
-    await bleSendSettings(s.kp, s.ki, s.kd, s.startOffset, s.startSpeed);
+    await bleSendSettings(s.kp, s.ki, s.kd, s.startOffset, s.startSpeed, s.feederSpeed);
     saveSettingsBtn.textContent = "Saved";
     setTimeout(() => {
       saveSettingsBtn.textContent = "Save tuning";

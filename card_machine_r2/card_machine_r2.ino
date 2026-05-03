@@ -108,6 +108,7 @@ int deltaPos = 0;
 
 float Kp, Ki, Kd;
 int startOffset, startSpeed;
+uint8_t feederSpeed;
 
 volatile bool dealPending = false;
 volatile uint8_t pendingCards = 0;
@@ -123,8 +124,9 @@ void loadSettings() {
   Kp          = prefs.getFloat("Kp", 0.2f);
   Ki          = prefs.getFloat("Ki", 0.02f);
   Kd          = prefs.getFloat("Kd", 0.5f);
-  startOffset = prefs.getInt("startOffset", 130);
-  startSpeed  = prefs.getInt("startSpeed", 180);
+  startOffset  = prefs.getInt("startOffset", 130);
+  startSpeed   = prefs.getInt("startSpeed", 180);
+  feederSpeed  = (uint8_t)prefs.getUInt("feederSpeed", 255);
   prefs.end();
 }
 
@@ -135,6 +137,7 @@ void saveSettings() {
   prefs.putFloat("Kd", Kd);
   prefs.putInt("startOffset", startOffset);
   prefs.putInt("startSpeed", startSpeed);
+  prefs.putUInt("feederSpeed", feederSpeed);
   prefs.end();
 }
 
@@ -167,7 +170,7 @@ void notifyLogRow(const char* row) {
 void bigDeal(int cardNum, int dir);
 void driveMotorA(int dir, int power);
 void driveMotorB(int dir, int power);
-void driveMotorC(bool state);
+void driveMotorC(uint8_t speed);
 void dealCard(int dir);
 
 class ServerCallbacks : public NimBLEServerCallbacks {
@@ -199,7 +202,7 @@ class CommandCallbacks : public NimBLECharacteristicCallbacks {
 class SettingsCallbacks : public NimBLECharacteristicCallbacks {
   void onWrite(NimBLECharacteristic* pChar, NimBLEConnInfo& connInfo) override {
     std::string data = pChar->getValue();
-    if (data.length() < 15) return;
+    if (data.length() < 16) return;
     memcpy(&Kp, &data[0], 4);
     memcpy(&Ki, &data[4], 4);
     memcpy(&Kd, &data[8], 4);
@@ -207,6 +210,9 @@ class SettingsCallbacks : public NimBLECharacteristicCallbacks {
     memcpy(&off, &data[12], 2);
     startOffset = off;
     startSpeed  = (uint8_t)data[14];
+    feederSpeed = (uint8_t)data[15];
+    Serial.printf("[BLE] Kp=%.4f Ki=%.4f Kd=%.4f startOffset=%d startSpeed=%d feederSpeed=%d\n",
+      Kp, Ki, Kd, startOffset, startSpeed, feederSpeed);
     saveSettings();
   }
 };
@@ -220,6 +226,8 @@ void setup() {
   }
 
   loadSettings();
+  Serial.printf("[NVS] Kp=%.4f Ki=%.4f Kd=%.4f startOffset=%d startSpeed=%d\n",
+    Kp, Ki, Kd, startOffset, startSpeed);
   oled.advertising();
 
   pinMode(MOTOR_A_PWM, OUTPUT);
@@ -326,8 +334,8 @@ void driveMotorB(int dir, int power) {
   }
 }
 
-void driveMotorC(bool state) {
-  digitalWrite(MOTOR_C_EN, state);
+void driveMotorC(uint8_t speed) {
+  analogWrite(MOTOR_C_EN, speed);
 }
 
 void dealCard(int dir) {
@@ -363,7 +371,7 @@ void bigDeal(int cardNum, int dir) {
   int   logIdx = 0;
 
   oled.dealingScreen(cardNum);
-  driveMotorC(1);
+  driveMotorC(feederSpeed);
 
   // Warmup: one full revolution to bring turntable up to speed and stabilize PID
 
@@ -417,7 +425,7 @@ void bigDeal(int cardNum, int dir) {
   }
 
   driveMotorB(0, 0);
-  driveMotorC(0);
+  driveMotorC(0);  // 0 = off
 
   float elapsed = (float)(millis() - startT) / 1000.0f;
 

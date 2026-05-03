@@ -68,16 +68,17 @@ async function bleSendDeal(cardCount, direction) {
   await cmdChar.writeValue(buf);
 }
 
-// Settings packed as 15 bytes, little-endian to match ESP32 native byte order
-async function bleSendSettings(kp, ki, kd, startOffset, startSpeed) {
+// Settings packed as 16 bytes, little-endian to match ESP32 native byte order
+async function bleSendSettings(kp, ki, kd, startOffset, startSpeed, feederSpeed) {
   if (!settingsChar) throw new Error("Not connected");
-  const buf = new ArrayBuffer(15);
+  const buf = new ArrayBuffer(16);
   const view = new DataView(buf);
   view.setFloat32(0, kp, true);
   view.setFloat32(4, ki, true);
   view.setFloat32(8, kd, true);
   view.setInt16(12, startOffset, true);
   view.setUint8(14, startSpeed);
+  view.setUint8(15, feederSpeed);
   await settingsChar.writeValue(buf);
 }
 

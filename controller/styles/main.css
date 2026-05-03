@@ -365,7 +365,7 @@ body {
 }
 .cn-pid-2 {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 1fr 1fr;
   gap: 14px;
   margin-top: 14px;
 }
